@@ -3,6 +3,18 @@
 Status of the phases of [migration.md](../migration.md), with the facts
 learnt while implementing them. Newest phase first.
 
+## CONTINUE in the main menu (13 December 2026)
+
+With a saved game (`progress.cfg` with a second mission reached), the main
+menu's first item still read START GAME / NOUVELLE PARTIE, although it opens
+the list of missions reached. It now reads CONTINUE / CONTINUER (string 998,
+in both JSON tables and in uk.dat through `fix_legacy_data.py`) whenever
+`MainMenu::missionsOffered() > 1`, the condition that opens that list.
+
+* A deterministic run has no progress (one mission offered), so only the
+  `missions` replay (`option all-missions`) changes: `frame` lines only, and
+  its tick hashes held, in 4:3 and 16:9.
+
 ## SHOW FPS, an option (14 November 2026)
 
 Asked by the maintainer: the frame counter of 2002 (D-45) needs `/cheat`
