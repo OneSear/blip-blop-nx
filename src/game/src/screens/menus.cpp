@@ -58,6 +58,7 @@ enum Text {
     kInvincibleText = 994,
     kWinLevelText = 995,
     kShowFpsText = 997,  // the frame counter (Options::showFps)
+    kContinueText = 998,  // START GAME once a second mission was reached
 };
 
 // The menus' items stand within this height; a page with more items than
@@ -399,7 +400,9 @@ void MainMenu::updateItems() {
     const TextSource& t = *services_.texts;
     switch (page_) {
         case kMainPage:
-            setItem(0, t.text(kStartGameText));
+            // With a saved game (a second mission reached), START GAME
+            // leads to the missions reached: CONTINUE.
+            setItem(0, t.text(missionsOffered() > 1 ? kContinueText : kStartGameText));
             setItem(1, t.text(kOptionsText));
             setItem(2, t.text(kExitText));
             break;

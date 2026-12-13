@@ -91,6 +91,10 @@ And the pause menu's cheats (14 November 2026):
 And the frame counter (14 November 2026):
   uk.dat gains the SHOW FPS option's label (id 997), before the credits.
 
+And the main menu's CONTINUE (13 December 2026):
+  uk.dat gains CONTINUE (id 998), shown instead of START GAME once a
+        second mission was reached.
+
 The script is idempotent: running it on a fixed archive changes nothing.
 Every other entry keeps its content, compression method and timestamp.
 
@@ -356,6 +360,8 @@ CHEATS_STRINGS = [
 ]
 # The options' SHOW FPS: the frame counter over a level.
 SHOW_FPS_STRING = (997, 'SHOW FPS = ')
+# The main menu's first item once a second mission was reached.
+CONTINUE_STRING = (998, 'CONTINUE')
 FRENCH_SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "source",
                              "strings", "fr.json")
 
@@ -480,6 +486,12 @@ def fix_entry(name, data):
         data = data[:at] + added.encode("cp1252") + data[at:]
         more, _ = fix_entry(name, data)
         return more, "added the SHOW FPS string"
+    if name == "data/uk.dat" and b"\n998^" not in data and b"\n997^" in data:
+        added = "\n%d^%s" % CONTINUE_STRING
+        at = data.index(b"\n1000^")
+        data = data[:at] + added.encode("cp1252") + data[at:]
+        more, _ = fix_entry(name, data)
+        return more, "added the CONTINUE string"
     if name == "data/uk.dat" and b"\n807^\n" in data:
         return data.replace(b"\n807^\n", b"\n807^%s\n" % WIDESCREEN_LABEL.encode("cp1252")), \
             "filled the widescreen option label (807)"

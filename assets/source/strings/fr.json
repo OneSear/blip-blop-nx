@@ -269,6 +269,7 @@
     {"id": 995, "text": "GAGNER LE NIVEAU"},
     {"id": 996, "text": "Pas de meilleur score avec les triches"},
     {"id": 997, "text": "AFFICHER FPS = "},
+    {"id": 998, "text": "CONTINUER"},
     {"id": 1000, "text": "Crédits"},
     {"id": 1001, "text": "PROGRAMMATION"},
     {"id": 1002, "text": "Benjamin Karaban"},
