@@ -26,6 +26,7 @@ add_executable(bb_unit_tests
     unit/mixer_test.cpp
     unit/progress_test.cpp
     unit/viewport_test.cpp
+    unit/sides_test.cpp
 )
 target_link_libraries(bb_unit_tests PRIVATE bb::core bb::game bb_doctest)
 bb_set_strict_warnings(bb_unit_tests)
@@ -68,6 +69,7 @@ if(TARGET assets_pack)
         unit/main.cpp
         content/levels_test.cpp
         content/briefings_test.cpp
+        content/wide_pictures_test.cpp
     )
     target_link_libraries(bb_content_tests PRIVATE bb::core bb::game bb_doctest)
     target_compile_definitions(bb_content_tests PRIVATE

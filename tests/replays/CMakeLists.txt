@@ -41,35 +41,34 @@ foreach(replay IN LISTS BB_REPLAYS)
             -DRUN_DIR=${BB_RUN_DIR}
             -DUPDATE=ON
             -P "${CMAKE_CURRENT_SOURCE_DIR}/run_replay.cmake")
-    # The same replay with the levels in 16:9 (--widescreen), but attract,
-    # which plays no level: fingerprints of their own. A script written for
-    # 16:9 (wide/<name>.bbreplay) replaces the 4:3 one there.
-    if(NOT name STREQUAL "attract")
-        set(wide_replay "${replay}")
-        if("${CMAKE_CURRENT_SOURCE_DIR}/wide/${name}.bbreplay" IN_LIST BB_WIDE_REPLAYS)
-            set(wide_replay "${CMAKE_CURRENT_SOURCE_DIR}/wide/${name}.bbreplay")
-        endif()
-        add_test(NAME replay.${name}.wide
-            COMMAND "${CMAKE_COMMAND}"
-                -DGAME=$<TARGET_FILE:blipblop> "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
-                -DREPLAY=${wide_replay}
-                -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/expected/${name}.wide.bbhash
-                -DOUTPUT=${BB_REPLAY_OUT}/${name}.wide.bbhash
-                -DRUN_DIR=${BB_RUN_DIR}
-                -DWIDE=ON
-                -P "${CMAKE_CURRENT_SOURCE_DIR}/run_replay.cmake")
-        set_tests_properties(replay.${name}.wide PROPERTIES LABELS "replay;wide" TIMEOUT 3600)
-        list(APPEND BB_UPDATE_COMMANDS
-            COMMAND "${CMAKE_COMMAND}"
-                -DGAME=$<TARGET_FILE:blipblop> "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
-                -DREPLAY=${wide_replay}
-                -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/expected/${name}.wide.bbhash
-                -DOUTPUT=${BB_REPLAY_OUT}/${name}.wide.bbhash
-                -DRUN_DIR=${BB_RUN_DIR}
-                -DWIDE=ON
-                -DUPDATE=ON
-                -P "${CMAKE_CURRENT_SOURCE_DIR}/run_replay.cmake")
+    # The same replay with the widescreen option (--widescreen): every
+    # screen 854 pixels wide, the levels showing more of themselves;
+    # fingerprints of their own. A script written for 16:9
+    # (wide/<name>.bbreplay) replaces the 4:3 one there.
+    set(wide_replay "${replay}")
+    if("${CMAKE_CURRENT_SOURCE_DIR}/wide/${name}.bbreplay" IN_LIST BB_WIDE_REPLAYS)
+        set(wide_replay "${CMAKE_CURRENT_SOURCE_DIR}/wide/${name}.bbreplay")
     endif()
+    add_test(NAME replay.${name}.wide
+        COMMAND "${CMAKE_COMMAND}"
+            -DGAME=$<TARGET_FILE:blipblop> "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+            -DREPLAY=${wide_replay}
+            -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/expected/${name}.wide.bbhash
+            -DOUTPUT=${BB_REPLAY_OUT}/${name}.wide.bbhash
+            -DRUN_DIR=${BB_RUN_DIR}
+            -DWIDE=ON
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/run_replay.cmake")
+    set_tests_properties(replay.${name}.wide PROPERTIES LABELS "replay;wide" TIMEOUT 3600)
+    list(APPEND BB_UPDATE_COMMANDS
+        COMMAND "${CMAKE_COMMAND}"
+            -DGAME=$<TARGET_FILE:blipblop> "-DEMULATOR=${CMAKE_CROSSCOMPILING_EMULATOR}"
+            -DREPLAY=${wide_replay}
+            -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/expected/${name}.wide.bbhash
+            -DOUTPUT=${BB_REPLAY_OUT}/${name}.wide.bbhash
+            -DRUN_DIR=${BB_RUN_DIR}
+            -DWIDE=ON
+            -DUPDATE=ON
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/run_replay.cmake")
 endforeach()
 
 # Smooth motion draws between ticks: the smurf level (scrolling, enemies,

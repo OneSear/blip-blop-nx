@@ -17,6 +17,7 @@
     {"file": "012.png", "hotspot": [68, 51], "layout": "rgb555", "name": "portrait_blip"},
     {"file": "013.png", "hotspot": [68, 35], "layout": "rgb555", "name": "portrait_blop"},
     {"file": "014.png", "hotspot": [68, 51], "layout": "rgb555", "name": "portrait_bleach"},
-    {"file": "015.png", "hotspot": [68, 35], "layout": "rgb555", "name": "portrait_blitz"}
+    {"file": "015.png", "hotspot": [68, 35], "layout": "rgb555", "name": "portrait_blitz"},
+    {"file": "016.png", "hotspot": [107, 0], "layout": "rgb555", "name": "game_over_wide"}
   ]
 }

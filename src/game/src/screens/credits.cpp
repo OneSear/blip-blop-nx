@@ -4,6 +4,8 @@
 
 #include "bb/assets/sprites/inter.hpp"
 #include "bb/core/assets/asset_source.hpp"
+#include "bb/core/gfx/sides.hpp"
+#include "bb/game/wide_pictures.hpp"
 
 namespace bb::game {
 
@@ -14,6 +16,7 @@ constexpr int kCreditsText = 1000;  // the lines of the credits, in order (99)
 // Heights of a line, after a title and between two parts; the scrolling
 // speed (ticks per pixel).
 constexpr int kLineHeight = 20;
+constexpr int kPageWidth = 400;  // the pictures of the long version, on the left
 constexpr int kTitleGap = 40;
 constexpr int kPartGap = 120;
 constexpr int kTicksPerPixel = 2;
@@ -191,8 +194,14 @@ Frame CreditsScreen::update(ScreenStack& stack) {
     if (!started_) {
         started_ = true;
         pageStart_ = now();
+        useMenuScreen(services_);
+        // The text in the middle of the title, or right of the pictures
+        // (at 510 on the 640-pixel screen; in the middle of what the wider
+        // screen leaves).
+        const int width = services_.screen->width();
+        textX_ = core::gfx::pictureX(*services_.screen) + 320;
         if (theEnd_) {
-            textX_ = 510;
+            textX_ = width > core::gfx::kScreenWidth ? (kPageWidth + width) / 2 : 510;
             loadSprites(*services_.assets, "data/credits.gfx", pages_, false);
         }
         session.note("credits");
@@ -224,7 +233,7 @@ Frame CreditsScreen::update(ScreenStack& stack) {
     if (theEnd_) {
         core::gfx::draw(screen, *pages_[page_], 0, 0);
     } else {
-        core::gfx::draw(screen, *(*services_.banks.interface)[bb::assets::sprites::inter::kTitle], 0, 0);
+        drawPicture(screen, *services_.banks.interface, kInterfaceBank, bb::assets::sprites::inter::kTitle);
     }
 
     lastY_ = drawCreditsText(*services_.fonts->rpg, screen, *services_.texts, textX_, y_, theEnd_);

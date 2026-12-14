@@ -59,7 +59,7 @@ public:
     // that it changes no tick).
     bool smoothMotion() const;
     // --widescreen: the option on from the start (the regression replays
-    // of the levels in 16:9).
+    // in 16:9).
     bool widescreen() const;
     // --all-missions: the main menu offers every mission (the replays of the
     // mission choice).

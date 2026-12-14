@@ -8,10 +8,12 @@
 #include "bb/assets/music/inter.hpp"
 #include "bb/assets/sprites/inter.hpp"
 #include "bb/core/input/codes.hpp"
+#include "bb/core/gfx/sides.hpp"
 #include "bb/core/input/names.hpp"
 #include "bb/game/hi_scores.hpp"
 #include "bb/game/screens.hpp"
 #include "bb/game/waits.hpp"
+#include "bb/game/wide_pictures.hpp"
 
 namespace bb::game {
 
@@ -27,8 +29,14 @@ std::uint32_t milliseconds(const Services& services) {
     return static_cast<std::uint32_t>(services.session->nowMicroseconds() / 1000);
 }
 
+// The title or the game over picture, over the whole screen.
 void drawImage(Services& services, int image) {
-    core::gfx::draw(*services.screen, *(*services.banks.interface)[image], 0, 0);
+    drawPicture(*services.screen, *services.banks.interface, kInterfaceBank, image);
+}
+
+// Where the 640 pixels of 2002 start: 0, or the middle of the wider screen.
+int left(const Services& services) {
+    return core::gfx::pictureX(*services.screen);
 }
 
 }  // namespace
@@ -42,6 +50,7 @@ Frame TitleScreen::update(ScreenStack& stack) {
         started_ = true;
         start_ = milliseconds(services_);
         services_.session->note("title screen");
+        useMenuScreen(services_);
     }
 
     if (!services_.input->anyPressed() && !services_.session->quitRequested() &&
@@ -64,11 +73,13 @@ void HiScoreTableScreen::draw() {
     const HiScores& table = *services_.hiScores;
     char buffer[50];
 
+    // The lines come in from the screen's edges (the wider one's too).
+    const int x = left(services_);
     for (int i = 0; i < HiScores::kCount; ++i) {
         std::snprintf(buffer, sizeof(buffer), "%d", table.score(i));
-        font.printRight(*services_.screen, 300 - x_[i], 160 + 30 * i, buffer);
+        font.printRight(*services_.screen, x + 300 - x_[i], 160 + 30 * i, buffer);
         std::snprintf(buffer, sizeof(buffer), "%s", table.name(i));
-        font.print(*services_.screen, 320 + x_[i], 160 + 30 * i, buffer);
+        font.print(*services_.screen, x + 320 + x_[i], 160 + 30 * i, buffer);
     }
 }
 
@@ -80,6 +91,7 @@ Frame HiScoreTableScreen::update(ScreenStack& stack) {
             x_[i] = 400 + 160 * i;
         }
         session.note("hi-score table");
+        useMenuScreen(services_);
         start_ = milliseconds(services_);
         step_ = Step::Show;
     }
@@ -123,6 +135,7 @@ Frame GameOverScreen::update(ScreenStack& stack) {
     if (!started_) {
         started_ = true;
         services_.session->note("game over");
+        useMenuScreen(services_);
         services_.banks.jingles->play(bb::assets::music::inter::kGameOver);
     }
 
@@ -152,8 +165,9 @@ HiScoreEntryScreen::HiScoreEntryScreen(Services& services, int score, int player
 void HiScoreEntryScreen::drawTitle() {
     const core::gfx::BitmapFont& font = *services_.fonts->menu;
     drawImage(services_, img::kTitle);
-    font.printCentred(*services_.screen, 320 - x_, 160, title_);
-    font.printCentred(*services_.screen, 320 + x_, 210, services_.texts->text(kEnterNameText));
+    const int middle = left(services_) + 320;
+    font.printCentred(*services_.screen, middle - x_, 160, title_);
+    font.printCentred(*services_.screen, middle + x_, 210, services_.texts->text(kEnterNameText));
 }
 
 Frame HiScoreEntryScreen::update(ScreenStack& stack) {
@@ -163,6 +177,7 @@ Frame HiScoreEntryScreen::update(ScreenStack& stack) {
     if (!noted_) {
         noted_ = true;
         services_.session->note(playerNumber_ == 1 ? "name entry: player 1" : "name entry: player 2");
+        useMenuScreen(services_);
     }
 
     switch (step_) {
@@ -216,7 +231,7 @@ Frame HiScoreEntryScreen::update(ScreenStack& stack) {
             }
 
             drawTitle();
-            font.printCentred(*services_.screen, 320, 260, name_);
+            font.printCentred(*services_.screen, left(services_) + 320, 260, name_);
             step_ = Step::NextKey;
             return Frame::Present;
         }
@@ -240,7 +255,7 @@ Frame HiScoreEntryScreen::update(ScreenStack& stack) {
             if (!quitting && x_ < 640) {
                 x_ += 20;
                 drawTitle();
-                font.printCentred(*services_.screen, 320, 260 + x_, name_);
+                font.printCentred(*services_.screen, left(services_) + 320, 260 + x_, name_);
                 return Frame::Present;
             }
             break;

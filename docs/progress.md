@@ -3,6 +3,96 @@
 Status of the phases of [migration.md](../migration.md), with the facts
 learnt while implementing them. Newest phase first.
 
+## Every screen in 16:9 (13 December 2026)
+
+Reported by the maintainer: with WIDESCREEN on, the intro and the main menu
+were still 4:3. Only the levels, the mission sheets and the hero choice
+were drawn 854 pixels wide; the application showed every other frame (640
+pixels) in the middle of a black 16:9 one. Now every screen is 854 pixels
+wide with the option, in three ways.
+
+* **The screens laid out across the width.** `useMenuScreen()` gives the
+  back buffer and the backdrop `menuScreenWidth()` (854 with the option,
+  640 without) for every screen that is not a level: the title, the main
+  menu (each frame, so that the options page switches it at once), the
+  hi-score table and the name entry, the game over, the credits, the
+  cutscenes, the briefings, the campaign between levels. The 2002 screens
+  draw their 640 pixels in the middle (`core::gfx::pictureX()`: 107); the
+  hi-score lines and the name entry slide in from the screen's edges
+  rather than appearing 107 pixels inside. The cutscene player draws the
+  scene in the middle and what lies beyond it: the bands that scroll round
+  (`setxwarp`: the intro's red title bands and purple strips) a round
+  further on each side, the white flashes and the clip colour (the
+  letterbox of Lara's scene) across the screen, the sprites that come in
+  from outside the 640 pixels from the screen's edge. The end credits put
+  their text in the middle of what the 400-pixel pictures leave (627
+  instead of 510).
+* **Pictures in 16:9.** `tools/art/wide_pictures.py` makes 854-pixel
+  versions of the full-screen pictures whose background can be carried on,
+  appended to their banks by `fix_legacy_data.py` (11 pictures: see
+  below); `drawPicture()` (`wide_pictures.hpp`) and the cutscene player
+  draw them where the picture would be (their hotspot is 107 pixels
+  further right). The title and two intro pictures have black edges and
+  need none.
+* **Sides from a picture's edges.** A full-screen picture with a character
+  cut by an edge (the plumber's raised hand and his tears at the end, Blop
+  and the cow bomb, `brief1_1`, `brief3_1`) cannot be carried on without
+  drawing: `core::gfx::fillSides()` fills the sides with its outer 107
+  columns mirrored, blurred (8x8 cells, a box blur of 5 cells, twice,
+  spread back between the cells' centres) and darkened (45% of the
+  brightness next to the picture, 28% at the screen's edges); integer
+  arithmetic, so the frames are the same everywhere. The cutscene player
+  uses it for a frame that shows such a picture; `App::present()` for a
+  frame narrower than the screen (none is expected now).
+
+The 11 pictures in 16:9, made by script from the picture alone (the
+method of each is in the script's docstring):
+
+* `inter.gfx` 16, the game over: the red shoulders mirrored and moved so
+  that their outline goes on along the edge's slope, the curtain above
+  carried on without mirroring.
+* `intro.gfx` 36, Lara's starburst: each ray mirrored about the edge, from
+  the burst's centre. 37 and 38, the red curtains: mirrored, each column
+  pair the same, so that the scrolling still joins.
+* `end.gfx` 22, 24, Blip and Blop and then the cow on the moon: the sky
+  mirrored, the ground carried on with blocks of the picture's clean
+  ground where a character stands at the edge. 23, the plumber on rings:
+  the rings' colour by distance from their centre, carried on. 25 and 26,
+  the starfield: the picture tiled.
+* `theend.gfx` 2: the cow on the moon again (the pixels of `end.gfx` 10).
+* `brief6_1.gfx` 1, the sunset: the sky as the rings, the hill's top along
+  a fitted curve and its grass as the moon's ground.
+
+THE END (`theend.gfx` 0) keeps the blurred sides: the blonde's arm leaves
+the left edge going down, and carrying it on needs a forearm and a hand
+drawn. `data.zip` grows from 49.5 to 51.0 MB, `assets/source` by 3.4 MB of
+PNG. At twice the size a few joins show: a darker line one pixel wide at
+the game over's right edge (the 2002 edge column is darker), a mirror
+symmetry in the moon's nebula and a notch in its horizon at the left join,
+the 8-pixel blocks of the carried-on ground, a lighter streak at the left
+edge of the sunset; at the Switch's size none is visible.
+
+* **Tests.** Unit: `fillSides()` (a plain picture, black edges, each side
+  from its own edge). Content: every wide picture of the table, from the
+  data directory and from the pack, is 854 pixels wide, the picture's
+  height and layout, its hotspot 107 further right, the picture in its
+  middle columns; the pictures said to have black sides have black edges.
+  `attract` now runs in 16:9 too (`replay.attract.wide`).
+* **Fingerprints.** The 4:3 and `.pack` replays are unchanged: without the
+  option every screen is the 2002 one, and the new images sit after the
+  2002 ones in their banks. Every `.wide` file changes its `frame` lines
+  and nothing else: the tick lines and the final tick hash hold, and every
+  level is still won in 16:9. `attract.wide.bbhash` is new.
+* **The legacy formats test** counts the 11 new images (one `rgb565`: the
+  sunset of `brief6_1`, version 0 like its picture).
+* **Learnt.** A deterministic run presents only some of its frames (a
+  briefing, the ending's pictures wait on idle frames), so `--dump-frames`
+  counts presented frames, not the `[frame N]` of the milestones: by the
+  end of `campaign` they are 2,000 apart. The conformance test of the
+  OpenGL display once hung for an hour in `SDL_GL_SwapWindow` (Cocoa waits
+  for the display) while nobody was at the Mac; the other cases passed,
+  and it passes at the screen.
+
 ## CONTINUE in the main menu (13 December 2026)
 
 With a saved game (`progress.cfg` with a second mission reached), the main

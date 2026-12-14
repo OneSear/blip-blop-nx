@@ -8,8 +8,10 @@
 #include <cstring>
 
 #include "bb/core/assets/asset_source.hpp"
+#include "bb/core/gfx/sides.hpp"
 #include "bb/core/input/codes.hpp"
 #include "bb/core/log.hpp"
+#include "bb/game/wide_pictures.hpp"
 
 namespace bb::game {
 
@@ -48,6 +50,7 @@ void CutscenePlayer::reset() {
 
 void CutscenePlayer::loadSprites(const char* name) {
     bb::game::loadSprites(*services_.assets, name, sprites_);
+    bank_ = name;
 }
 
 bool CutscenePlayer::begin(const char* name) {
@@ -64,6 +67,7 @@ bool CutscenePlayer::begin(const char* name) {
 
     script_.clear();
     script_.str(*text);
+    useMenuScreen(services_);
 
     char note[256];
     std::snprintf(note, sizeof(note), "cutscene %s", name);
@@ -119,14 +123,16 @@ void CutscenePlayer::update() {
         if (o.frames > 0) {
             o.frameWait += 1;
             o.frameWait %= o.frameDelay;
-            o.image = sprites_[o.animation[o.frame]];
+            o.picture = o.animation[o.frame];
+            o.image = sprites_[o.picture];
 
             if (o.frameWait == 0) {
                 o.frame += 1;
                 if (o.frame >= o.frames) {
                     if (o.loops) {
                         o.frame = 0;
-                        o.image = sprites_[o.animation[0]];
+                        o.picture = o.animation[0];
+                        o.image = sprites_[o.picture];
                     } else {
                         o.frames = 0;
                     }
@@ -180,6 +186,7 @@ void CutscenePlayer::runCommands() {
             finished_ = true;
         } else if (is("loadgfx")) {
             sprites_.clear();
+            bank_ = stringArgument_[0];
             if (!bb::game::loadSprites(*services_.assets, stringArgument_[0], sprites_)) {
                 error("ne peut pas charger le fichier GFX");
             }
@@ -204,6 +211,7 @@ void CutscenePlayer::runCommands() {
                 } else {
                     Object& o = objects_[a[0]];
                     o.kind = Object::Sprite;
+                    o.picture = a[1];
                     o.image = sprites_[a[1]];
                     o.shown = true;
                 }
@@ -246,6 +254,7 @@ void CutscenePlayer::runCommands() {
                 o.frameDelay = a[1];
                 o.loops = a[2] != 0;
                 o.kind = Object::Sprite;
+                o.picture = a[3];
                 o.image = sprites_[a[3]];
                 o.frameWait = 0;
                 o.frame = 0;
@@ -297,21 +306,49 @@ void CutscenePlayer::draw() {
     gfx::Pixmap& screen = *services_.screen;
     const gfx::Pixel white = gfx::makePixel(255, 255, 255);
     const gfx::Pixel black = gfx::kAlphaMask;
+    // The scene's 640 pixels start there: 0, or 107 on the wider screen.
+    const int origin = gfx::pictureX(screen);
+    const int width = screen.width();
 
     gfx::fill(screen, nullptr, whiteBack_[0] ? white : black);
 
+    // A full-screen picture without a wider version in sight.
+    bool narrowPicture = false;
     for (const Object& o : objects_) {
-        if (o.shown && o.kind == Object::Sprite && o.image != nullptr) {
+        if (!(o.shown && o.kind == Object::Sprite && o.image != nullptr)) {
+            continue;
+        }
+        if (origin == 0) {
             gfx::draw(screen, *o.image, o.x, o.y);
+            continue;
+        }
+        const int wide = widePicture(bank_, o.picture, sprites_.size());
+        gfx::draw(screen, wide >= 0 ? *sprites_[wide] : *o.image, origin + o.x, o.y);
+        if (o.xWarp) {
+            const int round = o.xWarpTo - o.xWarpFrom;
+            gfx::draw(screen, *o.image, origin + o.x - round, o.y);
+            gfx::draw(screen, *o.image, origin + o.x + round, o.y);
+        } else if (wide == kNoWidePicture && o.image->width() >= gfx::kScreenWidth) {
+            const int x = origin + o.x - o.image->spotX();
+            const int y = o.y - o.image->spotY();
+            narrowPicture = narrowPicture || (x < width && x + o.image->width() > 0 && y < screen.height() &&
+                                              y + o.image->height() > 0);
         }
     }
 
-    // The clip colour outside the clip rectangle.
+    if (narrowPicture) {
+        gfx::fillSides(screen, origin, gfx::kScreenWidth);
+    }
+
+    // The clip colour outside the clip rectangle (on the wider screen, a
+    // side at the scene's edge goes on to the screen's).
     const gfx::Pixel clip = whiteClip_[0] ? white : black;
-    const gfx::Rect left{0, 0, clipLeft_, 480};
-    const gfx::Rect right{clipRight_, 0, 640 - clipRight_, 480};
-    const gfx::Rect top{0, 0, 640, clipTop_};
-    const gfx::Rect bottom{0, clipBottom_, 640, 480 - clipBottom_};
+    const int clipLeft = origin == 0 || clipLeft_ > 0 ? origin + clipLeft_ : 0;
+    const int clipRight = origin == 0 || clipRight_ < 640 ? origin + clipRight_ : width;
+    const gfx::Rect left{0, 0, clipLeft, 480};
+    const gfx::Rect right{clipRight, 0, width - clipRight, 480};
+    const gfx::Rect top{0, 0, width, clipTop_};
+    const gfx::Rect bottom{0, clipBottom_, width, 480 - clipBottom_};
     gfx::fill(screen, &left, clip);
     gfx::fill(screen, &right, clip);
     gfx::fill(screen, &top, clip);
@@ -319,7 +356,7 @@ void CutscenePlayer::draw() {
 
     for (const Object& o : objects_) {
         if (o.shown && o.kind == Object::Text) {
-            services_.fonts->rpg->printCentred(screen, o.x, o.y, services_.texts->text(o.text));
+            services_.fonts->rpg->printCentred(screen, origin + o.x, o.y, services_.texts->text(o.text));
         }
     }
 }

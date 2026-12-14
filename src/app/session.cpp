@@ -172,7 +172,7 @@ void usage() {
                  "  --headless            no window, no sound device, no frame pacing\n"
                  "  --smooth-motion       start with the smooth motion option on (also in\n"
                  "                        deterministic runs, which use the default settings)\n"
-                 "  --widescreen          start with the widescreen option on: levels in 16:9\n"
+                 "  --widescreen          start with the widescreen option on: every screen in 16:9\n"
                  "                        (also in deterministic runs, which play them in 4:3)\n"
                  "  --all-missions        offer every mission in the main menu, for this run (also\n"
                  "                        in deterministic runs, which offer the first one only)\n"
@@ -474,7 +474,7 @@ bool Session::load(const bb::core::FileReader& reader, GameFiles& files) {
         g.timeline = std::move(*parsed);
         for (const auto& option : g.timeline.options) {
             if (option == "widescreen") {
-                g.widescreen = true;  // recorded with the levels in 16:9
+                g.widescreen = true;  // recorded in 16:9
             } else if (option == "all-missions") {
                 g.allMissions = true;  // recorded with every mission offered
             } else {

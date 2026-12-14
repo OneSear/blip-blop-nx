@@ -13,6 +13,14 @@ namespace bb::game {
 // up to 20 objects, sprites of the scene's bank or strings of the string
 // table, that move and animate; "renderscene(n)" shows n updates of
 // 11.8 ms. Escape (or closing the window) skips the scene.
+//
+// On the 854-pixel screen of the widescreen option the scene's 640 pixels
+// are in the middle, and what is drawn beyond them shows: a full-screen
+// picture with a wider version shows that (wide_pictures.hpp), a band that
+// scrolls round (setxwarp) is drawn again a round further on each side,
+// the white flashes and the clip colour reach the screen's edges. A frame
+// that shows a full-screen picture without a wider version gets sides made
+// from its edges instead (core::gfx::fillSides()).
 class CutscenePlayer {
 public:
     explicit CutscenePlayer(Services& services);
@@ -49,6 +57,7 @@ private:
         int frameWait = 0;
         bool loops = false;
         int frame = 0;
+        int picture = 0;  // the index of image in the bank
         bool xWarp = false;
         int xWarpFrom = 0;
         int xWarpTo = 0;
@@ -81,6 +90,7 @@ private:
     int lineNumber_ = 0;
 
     core::gfx::SpriteBank sprites_;
+    std::string bank_;  // the file of sprites_
     MusicBank music_;
     Object objects_[kObjects];
 

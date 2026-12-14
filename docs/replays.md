@@ -103,8 +103,9 @@ nothing of the simulation.
 
 The reference settings also play the levels in 4:3, as in 2002: the
 widescreen option changes the game (a wider view, earlier events), so
-`menus` steps over it. `--widescreen` turns it on; every replay but
-`attract` (no level) also runs so as `replay.<name>.wide`, against
+`menus` steps over it. `--widescreen` turns it on; every replay
+(`attract` too: its screens are 854 pixels wide) also runs so as
+`replay.<name>.wide`, against
 fingerprints of its own (`expected/<name>.wide.bbhash`, recorded by
 `update_replay_hashes` with the others). The scripts were measured in 4:3,
 and a level plays otherwise in 16:9 (events wake earlier, the camera stops
