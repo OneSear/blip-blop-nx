@@ -19,7 +19,7 @@ The plans and history are in long documents. Read only the sections you need:
 # Local (Mac/Linux), needs SDL2 and CMake 3.21+. Presets: default (Debug), release (RelWithDebInfo), asan (ASan + UBSan)
 cmake --preset default && cmake --build --preset default
 ctest --preset default -j 4 -E '^replay'     # everything but the replays: a few minutes
-ctest --preset release -j 4 -L replay        # the 45 replay tests
+ctest --preset release -j 4 -L replay        # the 46 replay tests
 # The presets set no -j: give ctest one job per CPU thread. Replays run about 7 times slower in Debug than in
 # Release, with the same fingerprints, so play them in Release (a 6,000-frame replay takes about 5 s there).
 
