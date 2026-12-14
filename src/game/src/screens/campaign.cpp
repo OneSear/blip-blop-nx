@@ -15,6 +15,7 @@
 #include "bb/game/hi_scores.hpp"
 #include "bb/game/screens.hpp"
 #include "bb/game/waits.hpp"
+#include "bb/game/wide_pictures.hpp"
 #include "bb/game/world.hpp"
 
 namespace bb::game {
@@ -22,6 +23,7 @@ namespace bb::game {
 namespace {
 
 constexpr int kPleaseWaitText = 850;  // "PLEASE WAIT"
+constexpr const char* kEndingPictures = "data/theend.gfx";
 
 }  // namespace
 
@@ -77,8 +79,10 @@ Frame AttractScreen::menuStep(ScreenStack& stack) {
         return update(stack);
     }
 
-    core::gfx::draw(*services_.screen, *(*services_.banks.interface)[bb::assets::sprites::inter::kTitle], 0,
-                    0);
+    // The options page may switch the widescreen option: the menu follows
+    // it at once.
+    useMenuScreen(services_);
+    drawPicture(*services_.screen, *services_.banks.interface, kInterfaceBank, bb::assets::sprites::inter::kTitle);
 
     if (!menu_.update(result_)) {
         step_ = Step::MenuWaited;
@@ -95,8 +99,9 @@ Frame AttractScreen::update(ScreenStack& stack) {
     for (;;) {
         switch (step_) {
             case Step::Start:
+                useMenuScreen(services_);
                 core::gfx::fill(*services_.screen, nullptr, core::gfx::kAlphaMask);
-                services_.fonts->cool->printCentred(*services_.screen, 320, 240,
+                services_.fonts->cool->printCentred(*services_.screen, services_.screen->width() / 2, 240,
                                                     services_.texts->text(kPleaseWaitText));
 
                 cutscene_.loadSprites("data/intro.gfx");
@@ -299,7 +304,7 @@ Frame CampaignScreen::update(ScreenStack& stack) {
             // the summary of the last level.
             case Step::EndingScene:
                 ending_ = std::make_unique<Ending>(*services_.audio);
-                loadSprites(*services_.assets, "data/theend.gfx", ending_->pictures, false);
+                loadSprites(*services_.assets, kEndingPictures, ending_->pictures, false);
                 loadMusic(*services_.assets, "data/credits.mbk", ending_->credits);
                 loadMusic(*services_.assets, "data/end.mbk", ending_->end, false);
                 cutscene_.loadSprites("data/end.gfx");
@@ -315,12 +320,12 @@ Frame CampaignScreen::update(ScreenStack& stack) {
 
             case Step::EndingPicture1:
                 ending_->credits.stopAll();
-                core::gfx::draw(screen, *ending_->pictures[1], 0, 0);
+                drawPicture(screen, ending_->pictures, kEndingPictures, 1);
                 step_ = Step::EndingPicture2;
                 return Frame::Present;
 
             case Step::EndingPicture2:
-                core::gfx::draw(screen, *ending_->pictures[1], 0, 0);
+                drawPicture(screen, ending_->pictures, kEndingPictures, 1);
                 step_ = Step::EndingKey;
                 return Frame::Present;
 
@@ -341,12 +346,12 @@ Frame CampaignScreen::update(ScreenStack& stack) {
 
             case Step::EndingLast1:
                 ending_->end.clear();
-                core::gfx::draw(screen, *ending_->pictures[0], 0, 0);
+                drawPicture(screen, ending_->pictures, kEndingPictures, 0);
                 step_ = Step::EndingLast2;
                 return Frame::Present;
 
             case Step::EndingLast2:
-                core::gfx::draw(screen, *ending_->pictures[0], 0, 0);
+                drawPicture(screen, ending_->pictures, kEndingPictures, 0);
                 step_ = Step::EndingLastKey;
                 return Frame::Present;
 

@@ -56,10 +56,17 @@ blocks the release or becomes a known issue in the release notes.
       (handheld and docked), the HUD's right corners at the right edge,
       the dialogues across, the pause menu and the level summary in the
       middle; no enemy appears out of nothing on the right; each level
-      can be finished. The menus, the hero choice (across), the mission
-      sheets (the story across), the cutscenes and the credits keep the
-      levels' size: no jump from a menu to a level. OFF: from the next
-      level, 4:3 with bars, as in 2002.
+      can be finished. Every other screen fills the 16:9 screen too, with
+      no jump from a menu to a level: the title, the menus and the
+      hi-scores in the middle on black (the hi-score lines slide in from
+      the screen's edges), the hero choice and the mission sheets across,
+      the intro's bands and the end credits across, the game over, the
+      curtains, the starburst, the moon and the ending pictures in their
+      16:9 versions (no seam at x 107 and 747), the other pictures with
+      dark blurred sides; a white flash covers the whole screen. Switching
+      the option in the main menu's options page changes the menu at once.
+      OFF: the menus at once, the levels from the next one, 4:3 with bars,
+      as in 2002.
 - [ ] LANGUAGE = FRANCAIS: the menus, the controls, the mission sheets,
       the dialogues, the banners, the level summary and the credits are in
       French; after a restart the game starts in French. A console set to

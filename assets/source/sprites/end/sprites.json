@@ -23,6 +23,11 @@
     {"file": "018.png", "hotspot": [23, 41], "layout": "rgb555"},
     {"file": "019.png", "hotspot": [52, 39], "layout": "rgb555"},
     {"file": "020.png", "hotspot": [63, 39], "layout": "rgb555"},
-    {"file": "021.png", "hotspot": [46, 36], "layout": "rgb555"}
+    {"file": "021.png", "hotspot": [46, 36], "layout": "rgb555"},
+    {"file": "022.png", "hotspot": [107, 0], "layout": "rgb555"},
+    {"file": "023.png", "hotspot": [107, 0], "layout": "rgb555"},
+    {"file": "024.png", "hotspot": [107, 0], "layout": "rgb555"},
+    {"file": "025.png", "hotspot": [107, 0], "layout": "rgb555"},
+    {"file": "026.png", "hotspot": [107, 0], "layout": "rgb555"}
   ]
 }

@@ -37,6 +37,9 @@
     {"file": "032.png", "hotspot": [0, 0], "layout": "rgb555"},
     {"file": "033.png", "hotspot": [0, 0], "layout": "rgb555"},
     {"file": "034.png", "hotspot": [0, 0], "layout": "rgb555"},
-    {"file": "035.png", "hotspot": [0, 0], "layout": "rgb555"}
+    {"file": "035.png", "hotspot": [0, 0], "layout": "rgb555"},
+    {"file": "036.png", "hotspot": [107, 0], "layout": "rgb555"},
+    {"file": "037.png", "hotspot": [107, 0], "layout": "rgb555"},
+    {"file": "038.png", "hotspot": [107, 0], "layout": "rgb555"}
   ]
 }

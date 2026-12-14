@@ -28,6 +28,14 @@ void setScreenWidth(Services& services, int width) {
     }
 }
 
+int menuScreenWidth(const Options& options) {
+    return options.widescreen ? core::gfx::kWideScreenWidth : core::gfx::kScreenWidth;
+}
+
+void useMenuScreen(Services& services) {
+    setScreenWidth(services, menuScreenWidth(*services.options));
+}
+
 bool loadSprites(const core::assets::AssetSource& assets, const std::string& name,
                  core::gfx::SpriteBank& bank, bool colorKey) {
     std::string error;

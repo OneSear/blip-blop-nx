@@ -80,10 +80,12 @@ TEST_CASE("every .gfx bank round-trips bit for bit") {
     // migration.md A.2: 3,755 images in 2002, 191 of them LGX version 0;
     // plus the 34 Big Smurf images added to snufenn in Phase 5a (version 1)
     // and Bleach's and Blitz's 149 each (recoloured blip.gfx and blop.gfx),
-    // and the 4 portraits of the hero choice (inter.gfx, version 1), and
-    // the 7 mission sheets without their text (version 0).
-    CHECK(images == 3755 + 34 + 2 * 149 + 4 + 7);
-    CHECK(rgb565 == 191 + 7);
+    // and the 4 portraits of the hero choice (inter.gfx, version 1),
+    // the 7 mission sheets without their text (version 0), and the 11
+    // 854-pixel pictures of the 16:9 screens (tools/art/wide_pictures.py:
+    // version 1, but brief6_1's, version 0 like the picture it widens).
+    CHECK(images == 3755 + 34 + 2 * 149 + 4 + 7 + 11);
+    CHECK(rgb565 == 191 + 7 + 1);
 }
 
 TEST_CASE("every .lft font round-trips bit for bit") {

@@ -60,9 +60,13 @@ fingerprint); then `Game::drawAll()` draws the frame.
 
 ## Drawing
 
-One `core::gfx::Pixmap` is the back buffer: 640x480, or as wide as the
-view during a level (854x480 with the widescreen option: `Camera::width`,
-`Game::useLevelScreen()`). Sprites (`core::gfx::Sprite`: a pixmap with a
+One `core::gfx::Pixmap` is the back buffer: 640x480, or 854x480 with the
+widescreen option (during a level as wide as the view: `Camera::width`,
+`Game::useLevelScreen()`; the other screens `useMenuScreen()`). The 2002
+screens draw their 640 pixels in the middle (`core::gfx::pictureX()`); a
+full-screen picture goes through `drawPicture()` (`wide_pictures.hpp`):
+its 854-pixel version from its bank, black sides, or sides blurred from
+its edges (`core::gfx::fillSides()`). Sprites (`core::gfx::Sprite`: a pixmap with a
 hotspot and a colour key) are drawn with `core::gfx::draw()`, which keeps
 the 2002 clipping at the destination's edges; fonts are
 `core::gfx::BitmapFont`. The level's background is `bb::game::Decor`: a

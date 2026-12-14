@@ -5,7 +5,7 @@
 
 namespace bb::assets::sprites::inter {
 
-constexpr int kImageCount = 16;
+constexpr int kImageCount = 17;
 
 constexpr int kGameOver = 0;
 constexpr int kTitle = 1;
@@ -22,5 +22,6 @@ constexpr int kPortraitBlip = 12;
 constexpr int kPortraitBlop = 13;
 constexpr int kPortraitBleach = 14;
 constexpr int kPortraitBlitz = 15;
+constexpr int kGameOverWide = 16;
 
 }  // namespace bb::assets::sprites::inter

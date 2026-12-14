@@ -15,6 +15,7 @@ add_library(bb_game STATIC
     src/screens/menus.cpp
     src/screens/waits.cpp
     src/services.cpp
+    src/wide_pictures.cpp
     src/world.cpp
     src/actor.cpp
     src/audio.cpp

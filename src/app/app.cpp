@@ -11,6 +11,7 @@
 
 #include "bb/core/audio/mixer.hpp"
 #include "bb/core/gfx/bmp.hpp"
+#include "bb/core/gfx/sides.hpp"
 #include "bb/core/gfx/sprite.hpp"
 #include "bb/core/input/codes.hpp"
 #include "bb/core/log.hpp"
@@ -399,15 +400,17 @@ void App::present() {
         display_->setScaling(integerScaling_, filter_);
         core::Log::info("Display: " + display_->describe());
     }
-    // With the widescreen option every frame is 16:9: the screens of 2002
-    // (640 pixels) in the middle, on black like most of their pictures, at
-    // the size the levels show; no change of size from a menu to a level.
+    // With the widescreen option every frame is 16:9: the screens draw
+    // across 854 pixels (useMenuScreen()), and a narrower frame is shown in
+    // the middle, with sides made from its edges, at the size the levels
+    // show; no change of size from a menu to a level.
     if (options_.widescreen && !session_.headless() && screen_.width() < core::gfx::kWideScreenWidth) {
         if (wideFrame_.width() != core::gfx::kWideScreenWidth) {
             wideFrame_ = core::gfx::Pixmap(core::gfx::kWideScreenWidth, core::gfx::kScreenHeight);
         }
-        core::gfx::fill(wideFrame_, nullptr, core::gfx::kAlphaMask);
-        core::gfx::blit(wideFrame_, (core::gfx::kWideScreenWidth - screen_.width()) / 2, 0, screen_);
+        const int x = (core::gfx::kWideScreenWidth - screen_.width()) / 2;
+        core::gfx::blit(wideFrame_, x, 0, screen_);
+        core::gfx::fillSides(wideFrame_, x, screen_.width());
         display_->present(wideFrame_);
     } else {
         display_->present(screen_);
