@@ -158,10 +158,13 @@ def portraits(inter):
 
 def with_portraits(inter):
     """inter.gfx with the portraits after its 12 images of 2002 (written
-    again if it has them already)."""
-    images = bank_images(inter)[:INTER_IMAGES_2002]
+    again if it has them already); the images after the portraits (the game
+    over picture for 16:9, wide_pictures.py) are kept."""
+    bank = bank_images(inter)
+    images = bank[:INTER_IMAGES_2002]
     assert len(images) == INTER_IMAGES_2002, "inter.gfx has fewer images than in 2002"
     images += portraits(inter)
+    images += bank[INTER_IMAGES_2002 + 4:]
     out = bytearray(struct.pack("<i", len(images)))
     for hx, hy, blob in images:
         out += struct.pack("<iii", hx, hy, len(blob)) + blob

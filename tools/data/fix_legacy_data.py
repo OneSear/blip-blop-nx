@@ -95,6 +95,14 @@ And the main menu's CONTINUE (13 December 2026):
   uk.dat gains CONTINUE (id 998), shown instead of START GAME once a
         second mission was reached.
 
+And every screen in 16:9 with the widescreen option (13 December 2026):
+  inter.gfx, intro.gfx, end.gfx, theend.gfx and brief6_1.gfx gain the
+        16:9 versions of their full-screen pictures, 854 pixels wide with
+        the picture in the middle (inter 16 -> 17 images, intro 36 -> 39,
+        end 22 -> 27, theend 2 -> 3, brief6_1 1 -> 2), made from them by
+        tools/art/wide_pictures.py, and written again whenever it changes
+        them.
+
 The script is idempotent: running it on a fixed archive changes nothing.
 Every other entry keeps its content, compression method and timestamp.
 
@@ -575,6 +583,16 @@ def main():
             k = names.index(new_name)
             out_entries[k] = (out_entries[k][0], data, True)
             changes.append(f"{new_name}: written again by briefings.py")
+
+    # The full-screen pictures in 16:9, after the portraits of inter.gfx.
+    import wide_pictures  # noqa: E402
+    names = [info.filename for info, _, _ in out_entries]
+    by_name = {info.filename: data for info, data, _ in out_entries}
+    for name, data in sorted(wide_pictures.new_files(lambda n: by_name[n]).items()):
+        if by_name[name] != data:
+            k = names.index(name)
+            out_entries[k] = (out_entries[k][0], data, True)
+            changes.append(f"{name}: wide pictures written by wide_pictures.py")
 
     french = french_dat()
     if french is not None:

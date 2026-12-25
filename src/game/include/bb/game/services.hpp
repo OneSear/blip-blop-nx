@@ -101,8 +101,9 @@ struct Options {
     bool integerScaling = false;  // whole multiples of 640x480 (2 or more), with borders
     core::gfx::Filter filter = core::gfx::Filter::Crisp;
     bool smoothMotion = true;  // draws between the last two ticks (World::Motion)
-    // Levels shown 854 pixels wide (16:9) rather than 640 (4:3); from the
-    // next level start (Camera::width).
+    // Every screen 854 pixels wide (16:9) rather than 640 (4:3): a level
+    // shows more of itself, from the next level start (Camera::width); the
+    // other screens at once (menuScreenWidth()).
     bool widescreen = false;
     // The volumes, 0 to kMaxVolume (full: the 2002 mix), which the
     // application gives the mixer; the rumble of the controllers.
@@ -175,11 +176,17 @@ struct Services {
 // objects; false (with a line in the log) when it is missing. colorKey: each
 // image gets the transparent colour of its layout.
 // The back buffer and the backdrop `width` pixels wide (cleared when their
-// width changes): 640 for the screens of 2002, wider for the screens laid out
-// for 16:9 (a level, a mission sheet, the hero choice) with the widescreen
-// option. The application shows a 640-pixel frame in the middle of a 16:9
-// one when the option is on.
+// width changes): 640 without the widescreen option, 854 with it (a level
+// sets its own: the option counts from the next level).
 void setScreenWidth(Services& services, int width);
+// The width of the screens that are not a level (the title, the menus, the
+// cutscenes, the pictures between the levels, the hero choice): 854 with the
+// widescreen option, 640 without. The 2002 screens draw their 640 pixels in
+// the middle (core::gfx::pictureX()); a full-screen picture with what goes
+// beside it (drawPicture(), wide_pictures.hpp).
+int menuScreenWidth(const Options& options);
+// setScreenWidth() to menuScreenWidth().
+void useMenuScreen(Services& services);
 
 bool loadSprites(const core::assets::AssetSource& assets, const std::string& name,
                  core::gfx::SpriteBank& bank, bool colorKey = true);

@@ -151,7 +151,9 @@ private:
     bool loadLevel(const char* name);  // chargeNiveau()
     // The briefing's picture on a black screen: the 2002 picture, or in
     // another language than English the sheet without its text and the
-    // text of the language (briefing.hpp).
+    // text of the language (briefing.hpp); on the 854-pixel screen, a sheet
+    // typed across it, or a picture with what goes beside it
+    // (drawPicture()).
     void drawBriefingPicture();
 
     Services& services_;
@@ -175,6 +177,7 @@ private:
     int startY_[2] = {0, 0};
 
     core::gfx::SpriteBank briefingPicture_;
+    std::string briefingFile_;  // its bank, "data/brief1.gfx"
     // The sheet whose text is typed (null: the 2002 picture), and its faces.
     const BriefingSheet* briefingSheet_ = nullptr;
     core::gfx::BitmapFont briefingText_;

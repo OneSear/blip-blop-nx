@@ -15,6 +15,7 @@
 #include "bb/game/decor.hpp"
 #include "bb/game/hud.hpp"
 #include "bb/game/screens.hpp"
+#include "bb/game/wide_pictures.hpp"
 #include "bb/game/world.hpp"
 
 namespace bb::game {
@@ -52,11 +53,10 @@ Game::Game(Services& services)
 bool Game::startCampaign(const Lineup& lineup, int firstPart) {
     Banks& banks = services_.banks;
 
-    // The interface pictures are freed while the campaign runs; the screens
-    // of 2002 are 640 pixels wide (the hero choice may have been wider).
+    // The interface pictures are freed while the campaign runs.
     banks.interface->clear();
     banks.attractMusic->stopAll();
-    setScreenWidth(services_, core::gfx::kScreenWidth);
+    useMenuScreen(services_);
 
     if (!loadCampaign(lineup)) {
         releaseCampaign();
@@ -501,7 +501,7 @@ void Game::releaseLevel() {
     Banks& banks = services_.banks;
     World& w = world_;
 
-    setScreenWidth(services_, core::gfx::kScreenWidth);
+    useMenuScreen(services_);
     w.collision.clear();
 
     // The entities first: their destructors may use the level banks (the
@@ -542,11 +542,13 @@ void Game::useLevelScreen() {
 void Game::showBriefing(const char* name) {
     const core::assets::AssetSource& assets = *services_.assets;
     loadSprites(assets, name, briefingPicture_, false);
+    briefingFile_ = name;
 
     // The 2002 pictures hold the English, on a 640-pixel screen: another
     // language types its own text on the sheet without text, and in 16:9
     // every language does, across the wider screen; when the strings and the
-    // data have it. The pictures without text stay 640 pixels wide.
+    // data have it. The pictures without text are drawn as they are, in
+    // the middle of the wider screen (drawPicture()).
     briefingSheet_ = nullptr;
     briefingText_.clear();
     briefingTitle_.clear();
@@ -558,8 +560,7 @@ void Game::showBriefing(const char* name) {
         loadFont(assets, kBriefingTitleFont, briefingTitle_)) {
         briefingSheet_ = sheet;
     }
-    setScreenWidth(services_,
-                   briefingSheet_ != nullptr && wide ? core::gfx::kWideScreenWidth : core::gfx::kScreenWidth);
+    useMenuScreen(services_);
 
     char note[256];
     std::snprintf(note, sizeof(note), "briefing %s", name);
@@ -583,7 +584,7 @@ void Game::drawBriefingPicture() {
     core::gfx::Pixmap& screen = *services_.screen;
     core::gfx::fill(screen, nullptr, core::gfx::kAlphaMask);
     if (briefingSheet_ == nullptr) {
-        core::gfx::draw(screen, *briefingPicture_[0], 0, 0);
+        drawPicture(screen, briefingPicture_, briefingFile_, 0);
         return;
     }
     core::gfx::draw(screen, *briefingPicture_[kSheetWithoutText], 0, 0);
@@ -593,6 +594,7 @@ void Game::drawBriefingPicture() {
 
 void Game::closeBriefing() {
     briefingPicture_.clear();
+    briefingFile_.clear();
     briefingText_.clear();
     briefingTitle_.clear();
     briefingSheet_ = nullptr;

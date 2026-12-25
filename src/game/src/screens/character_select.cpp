@@ -223,7 +223,6 @@ Frame CharacterSelectScreen::update(ScreenStack& stack) {
     if (leave) {
         services_.session->note("character select: back");
         lineup_ = Lineup{};
-        setScreenWidth(services_, gfx::kScreenWidth);  // the main menu's
         stack.finish();
         return Frame::Continue;
     }
@@ -261,7 +260,7 @@ Frame CharacterSelectScreen::update(ScreenStack& stack) {
 
 void CharacterSelectScreen::draw() {
     // Across a 16:9 screen with the widescreen option.
-    setScreenWidth(services_, services_.options->widescreen ? gfx::kWideScreenWidth : gfx::kScreenWidth);
+    useMenuScreen(services_);
     gfx::Pixmap& screen = *services_.screen;
     const ImageBank& images = *services_.banks.interface;
     const bool french = services_.options->language == input::Language::French;
